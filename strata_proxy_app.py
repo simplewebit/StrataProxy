@@ -361,7 +361,7 @@ def run_gui():
         def __init__(self):
             super().__init__()
             self.title("Strata Proxy")
-            self.geometry("820x920")
+            self.geometry("1400x920")
             self.minsize(780, 720)
             self.resizable(False, False)
             self.configure(fg_color=BG)
@@ -388,7 +388,7 @@ def run_gui():
                                              text_color=DIMC, justify="left", wraplength=760)
             self.models_label.pack(anchor="w", padx=14, pady=(8, 10))
             bar = ctk.CTkFrame(self, fg_color="transparent")
-            bar.pack(padx=18, pady=6)
+            bar.pack(fill="x", padx=18, pady=6)
             self.btn_start = ctk.CTkButton(bar, text=T["start_btn"], height=38, width=150,
                                            fg_color=GREEN, hover_color=GREEN_H, text_color=ON_GREEN,
                                            command=lambda: run_with_progress(start_proxy))
