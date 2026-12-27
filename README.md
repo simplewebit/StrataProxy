@@ -48,8 +48,11 @@ StrataProxy hosts the proxy inside the app itself, in a thread, with no command 
 ## Screenshots (English version)
 
 <p align="center">
-  <img src="screen_en.png" alt="StrataProxy English - stopped" width="400" /> &nbsp;
-  <img src="screen_en2.png" alt="StrataProxy English - window in foreground" width="400" />
+  <img src="screen_en.png" alt="StrataProxy English - stopped" width="400" />
+</p>
+
+<p align="center">
+  <img src="screen_en2.png" alt="StrataProxy English - proxy active" width="400" />
 </p>
 
 ## Install
