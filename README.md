@@ -20,11 +20,11 @@
 
 ## The problem
 
-Unsloth Studio needed a local proxy on port 47832 to reach the Strata host. When the proxy was started as a separate process, it ended on its own and Studio kept pointing to 47832 while nothing was listening there. The result was the error "Failed to list models from custom" and a Studio that could not see the models. Starting and stopping the proxy by hand, with a command window open, was fragile: every restart risked leaving Studio in a broken state, with no single backup and no way to bring the window back once it was minimized to the tray.
+Choosing a different model in Strata meant doing it by hand: unload and load the model on the Strata host, then refresh and save the provider in Unsloth Studio. The Studio model dropdown shows the saved `models_json`, not the live list, and picking a model in the dropdown does not load it. So a model that was ready on the host stayed invisible in Studio until the provider was refreshed by hand.
 
 ## How it was solved
 
-StrataProxy hosts the proxy inside the app itself, in a thread, with no command window. The app shows the proxy state, the loaded model and the loadable models, and it starts and stops the proxy from buttons. Configure Unsloth updates Studio to the StrataApp connection on port 47832 (in a thread, with a progress spinner while it runs), and keeps one backup of `studio.db` as `studio.db.bak.sqlite` plus a snapshot of the original settings. Restore Unsloth brings back the original Studio settings from the snapshot. The X and minimize buttons hide the window in the tray instead of closing it; the tray menu has Show and Quit. A second launch brings the window back to the foreground instead of opening a duplicate.
+StrataProxy hosts the proxy inside the app itself, in a thread, with no command window, on port 47832. The app shows the proxy state, the loaded model and the loadable models, and it starts and stops the proxy from buttons. Configure Unsloth writes the ready models into the Studio provider (`models_json` and `available_models_json`, base URL `http://127.0.0.1:47832/v1`), in a thread with a progress spinner, so the loadable models appear in the Studio dropdown; it keeps one backup of `studio.db` as `studio.db.bak.sqlite` plus a snapshot of the original settings. Restore Unsloth brings back the original Studio settings from the snapshot. The X and minimize buttons hide the window in the tray instead of closing it; the tray menu has Show and Quit. A second launch brings the window back to the foreground instead of opening a duplicate.
 
 ## What it does
 
