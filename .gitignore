@@ -1,0 +1,24 @@
+# Secrets and private data: never in the repo
+.credenziali.json
+secret_tmp/
+
+# Build output
+.venv/
+build/
+dist/
+__pycache__/
+
+# Logs
+*.log
+
+# Work files and internal documents
+STATO-LAVORO.md
+*.bak*
+shot_*.png
+capture_footer.py
+test_single_instance.py
+show_requested.txt
+
+# OS / editor
+Thumbs.db
+.DS_Store
