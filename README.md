@@ -39,6 +39,7 @@ StrataProxy hosts the proxy inside the app itself, in a thread, with no command 
 
 ## Highlights
 
+- **Automatic port** — detects the current Strata port (`shell-prefs.json` + `/api/native`) and uses the same port with the last digit increased by one (default 47831 → 47832).
 - **No command window** — the proxy runs in a thread inside the app.
 - **Safe restore** — Restore Unsloth brings back the original Studio settings from the snapshot.
 - **Single backup** — only the last `studio.db.bak.sqlite` is kept.
