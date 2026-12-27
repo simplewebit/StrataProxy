@@ -385,7 +385,7 @@ def run_gui():
                                             text_color=FG)
             self.model_label.pack(side="left", padx=6)
             self.models_label = ctk.CTkLabel(card_s, text="...", font=ctk.CTkFont(size=12),
-                                             text_color=DIMC, justify="left", wraplength=760)
+                                             text_color=DIMC, justify="left", wraplength=700)
             self.models_label.pack(anchor="w", padx=14, pady=(8, 10))
             bar = ctk.CTkFrame(self, fg_color="transparent")
             bar.pack(fill="x", padx=18, pady=6)
