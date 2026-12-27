@@ -24,11 +24,11 @@ Choosing a different model in Strata meant doing it by hand: unload and load the
 
 ## How it was solved
 
-StrataProxy hosts the proxy inside the app itself, in a thread, with no command window, on port 47832. The app shows the proxy state, the loaded model and the loadable models, and it starts and stops the proxy from buttons. Configure Unsloth writes the ready models into the Studio provider (`models_json` and `available_models_json`, base URL `http://127.0.0.1:47832/v1`), in a thread with a progress spinner, so the loadable models appear in the Studio dropdown; it keeps one backup of `studio.db` as `studio.db.bak.sqlite` plus a snapshot of the original settings. Restore Unsloth brings back the original Studio settings from the snapshot. The X and minimize buttons hide the window in the tray instead of closing it; the tray menu has Show and Quit. A second launch brings the window back to the foreground instead of opening a duplicate.
+StrataProxy hosts the proxy inside the app itself, in a thread, with no command window. The port is automatic: the app detects the current Strata port (from `shell-prefs.json`, verified with `/api/native`), and the proxy uses the same port with the last digit increased by one (default 47831 → 47832). The app shows the proxy state, the loaded model and the loadable models, and it starts and stops the proxy from buttons. Configure Unsloth writes the ready models into the Studio provider (`models_json` and `available_models_json`, base URL `http://127.0.0.1:<proxy port>/v1`), in a thread with a progress spinner, so the loadable models appear in the Studio dropdown; it keeps one backup of `studio.db` as `studio.db.bak.sqlite` plus a snapshot of the original settings. Restore Unsloth brings back the original Studio settings from the snapshot. The X and minimize buttons hide the window in the tray instead of closing it; the tray menu has Show and Quit. A second launch brings the window back to the foreground instead of opening a duplicate.
 
 ## What it does
 
-- Hosts `proxy_strata.py` on port 47832 inside the app, without a command window.
+- Hosts `proxy_strata.py` inside the app, without a command window, on the automatic proxy port (Strata port +1, default 47832).
 - Shows proxy state, loaded model and loadable models.
 - Start and Stop proxy buttons; Configure Unsloth updates Studio (in a thread, with a progress spinner); Restore Unsloth restores the original Studio settings from the snapshot.
 - Configure shows "Unsloth configured" when Studio is already configured.

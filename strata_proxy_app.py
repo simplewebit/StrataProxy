@@ -9,8 +9,36 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(sys.argv[0])) if len(sys.argv) > 0 else os.getcwd()
-UPSTREAM = "http://127.0.0.1:47831"
-PORT = 47832
+
+def _detect_upstream_port():
+    # Porta Strata attuale, automatica: shell-prefs.json (porta impostata,
+    # 0 = default 47831), poi verifica con /api/native; se non risponde,
+    # prova le porte vicine. Il proxy usa la stessa porta +1 (ultima cifra).
+    candidates = []
+    try:
+        with open(os.path.expanduser(r"~\AppData\Local\Strata\shell-prefs.json"), encoding="utf-8") as f:
+            prefs = json.load(f)
+        if isinstance(prefs.get("port"), int) and prefs["port"] > 0:
+            candidates.append(prefs["port"])
+    except Exception:
+        pass
+    candidates += [47831, 47830, 47832, 47833, 47834, 47835, 47836, 47837, 47838, 47839, 8791]
+    seen = set()
+    for p in candidates:
+        if p in seen:
+            continue
+        seen.add(p)
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{p}/api/native", timeout=2) as r:
+                if r.status == 200:
+                    return p
+        except Exception:
+            pass
+    return 47831
+
+UPSTREAM_PORT = _detect_upstream_port()
+UPSTREAM = f"http://127.0.0.1:{UPSTREAM_PORT}"
+PORT = UPSTREAM_PORT + 1
 LOG_PATH = os.path.join(HERE, "proxy.log")
 SNAP_PATH = os.path.join(HERE, "studio_original.json")
 
@@ -25,7 +53,7 @@ TXT = {
     "it": {
         "started": "avviato",
         "already": "gia attivo (server in esecuzione)",
-        "port_busy": "porta 47832 occupata da un altro processo",
+        "port_busy": "porta {port} occupata da un altro processo",
         "started_log": "=== Proxy avviato da StrataProxy (porta {p}) ===",
         "restore_start": "Ripristino config: in corso...",
         "restore_none": "Ripristino config: nessun snapshot",
@@ -37,11 +65,11 @@ TXT = {
         "no_ready": "modelli ready non disponibili",
         "no_db": "studio.db non trovato",
         "already_cfg": "gia configurato",
-        "ask_update": "Aggiorno la connessione 'StrataApp' in Unsloth Studio?\nPorta: 47832\nModelli: {models}",
+        "ask_update": "Aggiorno la connessione 'StrataApp' in Unsloth Studio?\nPorta: {port}\nModelli: {models}",
         "update_refused": "aggiornamento rifiutato",
-        "cfg_done": "Configura Studio: fatto ({n} modelli, porta 47832, backup {b})",
+        "cfg_done": "Configura Studio: fatto ({n} modelli, porta {port}, backup {b})",
         "configured": "configurato (backup: {b})",
-        "subtitle": "Proxy per Unsloth Studio  ·  127.0.0.1:47832",
+        "subtitle": "Proxy per Unsloth Studio  ·  127.0.0.1:{port}",
         "proxy_label": "Proxy:",
         "loaded_label": "-  Modello caricato:",
         "loadable": "Caricabili: ",
@@ -63,7 +91,7 @@ TXT = {
     "en": {
         "started": "started",
         "already": "already running (server running)",
-        "port_busy": "port 47832 occupied by another process",
+        "port_busy": "port {port} occupied by another process",
         "started_log": "=== Proxy started by StrataProxy (port {p}) ===",
         "restore_start": "Restore config: in progress...",
         "restore_none": "Restore config: no snapshot",
@@ -75,11 +103,11 @@ TXT = {
         "no_ready": "no ready models available",
         "no_db": "studio.db not found",
         "already_cfg": "already configured",
-        "ask_update": "Update the 'StrataApp' connection in Unsloth Studio?\nPort: 47832\nModels: {models}",
+        "ask_update": "Update the 'StrataApp' connection in Unsloth Studio?\nPort: {port}\nModels: {models}",
         "update_refused": "update refused",
-        "cfg_done": "Configure Studio: done ({n} models, port 47832, backup {b})",
+        "cfg_done": "Configure Studio: done ({n} models, port {port}, backup {b})",
         "configured": "configured (backup: {b})",
-        "subtitle": "Proxy for Unsloth Studio  ·  127.0.0.1:47832",
+        "subtitle": "Proxy for Unsloth Studio  ·  127.0.0.1:{port}",
         "proxy_label": "Proxy:",
         "loaded_label": "-  Loaded model:",
         "loadable": "Loadable: ",
@@ -144,7 +172,9 @@ def start_proxy():
     if proxy_running():
         return T["already"]
     if port_open():
-        return T["port_busy"]
+        return T["port_busy"].format(port=PORT)
+    os.environ["STRATAPROXY_UPSTREAM"] = UPSTREAM
+    os.environ["STRATAPROXY_PORT"] = str(PORT)
     import proxy_strata
     server = proxy_strata.make_server()
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -235,14 +265,14 @@ def _apply_studio_config(app, db_path, row, cols, models):
         try:
             if row:
                 db.execute("UPDATE llm_providers SET base_url=?, models_json=?, available_models_json=?, updated_at=? WHERE display_name='StrataApp'",
-                           ("http://127.0.0.1:47832/v1", json.dumps(models), json.dumps(models), now))
+                           (f"http://127.0.0.1:{PORT}/v1", json.dumps(models), json.dumps(models), now))
             else:
                 db.execute("INSERT INTO llm_providers (id, provider_type, display_name, base_url, is_enabled, created_at, updated_at, models_json, available_models_json, api_type, max_output_tokens, reasoning_config_json, shared, auto_compact_tokens, manual_models_json, request_usage) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                           (uuid.uuid4().hex, "custom", "StrataApp", "http://127.0.0.1:47832/v1", 1, now, now, json.dumps(models), json.dumps(models), "chat_completions", 32768, '{"enabled":true,"style":"reasoning_effort"}', 0, 95, "[]", 1))
+                           (uuid.uuid4().hex, "custom", "StrataApp", f"http://127.0.0.1:{PORT}/v1", 1, now, now, json.dumps(models), json.dumps(models), "chat_completions", 32768, '{"enabled":true,"style":"reasoning_effort"}', 0, 95, "[]", 1))
             db.commit()
         finally:
             db.close()
-        log_line(T["cfg_done"].format(n=len(models), b=os.path.basename(backup)))
+        log_line(T["cfg_done"].format(n=len(models), b=os.path.basename(backup), port=PORT))
         app.cfg_thread_result = T["configured"].format(b=os.path.basename(backup))
     except Exception:
         app.cfg_thread_result = T["update_refused"]
@@ -282,12 +312,12 @@ def ensure_studio_config_async(app):
         row = db.execute("SELECT * FROM llm_providers WHERE display_name='StrataApp'").fetchone()
     finally:
         db.close()
-    if row and row[cols.index("base_url")] == "http://127.0.0.1:47832/v1" \
+    if row and row[cols.index("base_url")] == f"http://127.0.0.1:{PORT}/v1" \
             and json.loads(row[cols.index("models_json")]) == models:
         return T["already_cfg"]
     if row:
         if not messagebox.askyesno("Strata Proxy",
-                T["ask_update"].format(models=', '.join(models))):
+                T["ask_update"].format(models=', '.join(models), port=PORT)):
             return T["update_refused"]
     app.cfg_thread_result = None
     threading.Thread(target=_apply_studio_config, args=(app, db_path, row, cols, models),
@@ -425,7 +455,7 @@ def run_gui():
             set_window_icon(self)
             ctk.CTkLabel(self, text="STRATA  PROXY", font=ctk.CTkFont(size=22, weight="bold"),
                          text_color=GREEN).pack(padx=18, pady=(12, 2))
-            ctk.CTkLabel(self, text=T["subtitle"],
+            ctk.CTkLabel(self, text=T["subtitle"].format(port=PORT),
                          font=ctk.CTkFont(size=12), text_color=DIMC).pack(padx=18, pady=(0, 8))
             card_s = ctk.CTkFrame(self, corner_radius=12, fg_color=CARD)
             card_s.pack(fill="x", padx=18, pady=6)

@@ -11,8 +11,10 @@ import json, os, sys, threading, time, urllib.request, urllib.error, http.client
 from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-PORT = 47832
-UPSTREAM = "http://127.0.0.1:47831"
+# Porta upstream/proxy automatiche: l'app le imposta via env
+# (porta Strata attuale +1 per il proxy). Default 47831 -> 47832.
+UPSTREAM = os.environ.get("STRATAPROXY_UPSTREAM", "http://127.0.0.1:47831")
+PORT = int(os.environ.get("STRATAPROXY_PORT", "47832"))
 LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "proxy.log")
 LOAD_LOCK = threading.Lock()
 
@@ -102,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
     def _forward(self, body_bytes):
         path = self.path
         log(f"{self.command} {path} -> upstream")
-        conn = http.client.HTTPConnection("127.0.0.1", 47831, timeout=3600)
+        conn = http.client.HTTPConnection("127.0.0.1", int(UPSTREAM.rsplit(":", 1)[1]), timeout=3600)
         headers = {k: v for k, v in self.headers.items()
                    if k.lower() not in ("host", "content-length")}
         if body_bytes is not None:
