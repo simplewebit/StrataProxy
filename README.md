@@ -1,7 +1,7 @@
 # StrataProxy
 
 <p align="center">
-  <img src="strata-proxy.png" alt="StrataProxy" height="72" />
+  <img src="simpleweb_logo.png" alt="SimpleWeb" height="72" /> &nbsp;·&nbsp; <img src="strata-proxy.png" alt="StrataProxy" height="72" />
 </p>
 
 <p align="center">
@@ -16,15 +16,41 @@
 
 ---
 
-**Not an official Unsloth app.** This is a desktop app by [SimpleWeb](https://www.simpleweb.it) that hosts a proxy for Unsloth Studio.
+**Not an official Unsloth app.** There is no affiliation with Unsloth, Unsloth AI or Unsloth Studio. StrataProxy is an independent desktop app by SimpleWeb that works alongside Unsloth Studio.
+
+## The problem
+
+Unsloth Studio needed a local proxy on port 47832 to reach the Strata host. When the proxy was started as a separate process, it ended on its own and Studio kept pointing to 47832 while nothing was listening there. The result was the error "Failed to list models from custom" and a Studio that could not see the models. Starting and stopping the proxy by hand, with a command window open, was fragile: every restart risked leaving Studio in a broken state, with no single backup and no way to bring the window back once it was minimized to the tray.
+
+## How it was solved
+
+StrataProxy hosts the proxy inside the app itself, in a thread, with no command window. The app shows the state of the proxy, the loaded model and the loadable models, and it starts and stops the proxy from buttons. When the proxy is configured, Studio is updated to the StrataApp connection on port 47832, and a single backup of `studio.db` is kept as `studio.db.bak.sqlite`. When the proxy stops, the original Studio settings are restored from the snapshot. Minimizing hides the window in the tray, and a second launch brings the window back to the foreground instead of opening a duplicate.
 
 ## What it does
 
-- Hosts `proxy_strata.py` on port 47832 in a thread, without a command window.
-- CustomTkinter GUI with log, model list and start/stop controls.
-- On proxy stop, restores the original Unsloth settings (snapshot JSON).
-- Tray icon: minimize to tray, single instance (a second launch brings the window to the foreground).
-- Backup of Unsloth `studio.db` kept as a single `studio.db.bak.sqlite`.
+- Hosts `proxy_strata.py` on port 47832 inside the app, without a command window.
+- Shows proxy state, loaded model and loadable models.
+- Start, stop and configure Studio from the GUI, with a progress spinner while operations run.
+- Restores the original Studio settings when the proxy stops.
+- Minimizes to the tray; a second launch brings the window to the foreground.
+- Keeps one backup of `studio.db`.
+- English and Italian interface, selected from the system locale (override with `STRATAPROXY_LANG`).
+
+## Highlights
+
+- **No command window** — the proxy runs in a thread inside the app.
+- **Safe stop** — stopping restores the original Studio settings.
+- **Single backup** — only the last `studio.db.bak.sqlite` is kept.
+- **Tray and single instance** — minimize to tray, second launch brings the window forward.
+- **Bilingual** — English and Italian.
+- **Downloadable EXE** — `StrataProxy.exe` in the release, source in the repository.
+
+## Screenshots (English version)
+
+<p align="center">
+  <img src="screen_en.png" alt="StrataProxy English - stopped" width="400" /> &nbsp;
+  <img src="screen_en2.png" alt="StrataProxy English - window in foreground" width="400" />
+</p>
 
 ## Install
 
@@ -45,4 +71,4 @@ The built EXE is written to `dist/StrataProxy.exe`.
 
 Developed by **Mattia Di Giuseppe** — [mattia.digiuseppe@simpleweb.it](mailto:mattia.digiuseppe@simpleweb.it) · [simpleweb.it](https://www.simpleweb.it)
 
-Based on [Unsloth Studio](https://github.com/unslothai). Not an official Unsloth app.
+Based on [Unsloth Studio](https://github.com/unslothai). **Not an official Unsloth app — no affiliation with Unsloth.**
