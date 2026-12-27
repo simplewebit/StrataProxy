@@ -389,12 +389,12 @@ def run_gui():
             self.models_label.pack(anchor="w", padx=14, pady=(8, 10))
             bar = ctk.CTkFrame(self, fg_color="transparent")
             bar.pack(fill="x", padx=18, pady=6)
-            self.btn_start = ctk.CTkButton(bar, text=T["start_btn"], height=36, width=130,
+            self.btn_start = ctk.CTkButton(bar, text=T["start_btn"], height=32, width=100,
                                            fg_color=GREEN, hover_color=GREEN_H, text_color=ON_GREEN,
                                            command=lambda: run_with_progress(start_proxy))
             self.btn_start.configure(state="normal")
             self.btn_start.pack(side="left", padx=5)
-            self.btn_stop = ctk.CTkButton(bar, text=T["stop_btn"], height=36, width=130,
+            self.btn_stop = ctk.CTkButton(bar, text=T["stop_btn"], height=32, width=100,
                                           fg_color=TRACK, hover_color="#3a454c", text_color=FG,
                                           command=lambda: run_with_progress(stop_proxy))
             self.btn_stop.pack(side="left", padx=5)
@@ -428,11 +428,11 @@ def run_gui():
                 start_spinner()
                 restore_studio()
                 self.after(1200, lambda: (stop_spinner(), self.refresh()))
-            self.btn_cfg = ctk.CTkButton(bar, text=T["cfg_btn"], height=36, width=130,
+            self.btn_cfg = ctk.CTkButton(bar, text=T["cfg_btn"], height=32, width=100,
                                          fg_color=TRACK, hover_color="#3a454c", text_color=FG,
                                          command=lambda: run_cfg())
             self.btn_cfg.pack(side="left", padx=5)
-            self.btn_auto = ctk.CTkButton(bar, text=T["autostart_btn"], height=36, width=110,
+            self.btn_auto = ctk.CTkButton(bar, text=T["autostart_btn"], height=32, width=90,
                                           fg_color=TRACK, hover_color="#3a454c", text_color=FG,
                                           command=lambda: (run_with_progress(
                                               lambda: set_autostart(not autostart_enabled())),
@@ -461,9 +461,10 @@ def run_gui():
             ctk.CTkLabel(col, justify="left",
                          font=ctk.CTkFont(size=11), text_color=MUTED,
                          text=f"{AUTHOR}\n{AUTHOR_SITE} · {AUTHOR_MAIL}").pack(anchor="w")
-            ctk.CTkButton(self, text=T["exit_btn"], height=36, width=130,
-                          fg_color=TRACK, hover_color="#3a454c", text_color=FG,
-                          command=lambda: self.on_close()).pack(padx=18, pady=10)
+            self.btn_exit = ctk.CTkButton(bar, text=T["exit_btn"], height=32, width=100,
+                                          fg_color=TRACK, hover_color="#3a454c", text_color=FG,
+                                          command=lambda: self.on_close())
+            self.btn_exit.pack(side="left", padx=5)
             card_l = ctk.CTkFrame(self, corner_radius=12, fg_color=CARD)
             card_l.pack(fill="both", expand=True, padx=18, pady=6)
             ctk.CTkLabel(card_l, text=T["log_heading"], font=ctk.CTkFont(size=13),
@@ -474,7 +475,7 @@ def run_gui():
             self.spinner = ctk.CTkProgressBar(card_l, mode="indeterminate", width=300, height=14,
                                               fg_color="#454e57", progress_color=GREEN)
             self.spinner.place_forget()
-            self.btn_restore = ctk.CTkButton(bar, text=T["restore_btn"], height=36, width=130,
+            self.btn_restore = ctk.CTkButton(bar, text=T["restore_btn"], height=32, width=100,
                                              fg_color=TRACK, hover_color="#3a454c", text_color=FG,
                                              command=lambda: run_restore())
             self.btn_restore.pack_forget()
