@@ -24,24 +24,25 @@ Unsloth Studio needed a local proxy on port 47832 to reach the Strata host. When
 
 ## How it was solved
 
-StrataProxy hosts the proxy inside the app itself, in a thread, with no command window. The app shows the state of the proxy, the loaded model and the loadable models, and it starts and stops the proxy from buttons. When the proxy is configured, Studio is updated to the StrataApp connection on port 47832, and a single backup of `studio.db` is kept as `studio.db.bak.sqlite`. When the proxy stops, the original Studio settings are restored from the snapshot. Minimizing hides the window in the tray, and a second launch brings the window back to the foreground instead of opening a duplicate.
+StrataProxy hosts the proxy inside the app itself, in a thread, with no command window. The app shows the proxy state, the loaded model and the loadable models, and it starts and stops the proxy from buttons. Configure Unsloth updates Studio to the StrataApp connection on port 47832 (in a thread, with a progress spinner while it runs), and keeps one backup of `studio.db` as `studio.db.bak.sqlite` plus a snapshot of the original settings. Restore Unsloth brings back the original Studio settings from the snapshot. The X and minimize buttons hide the window in the tray instead of closing it; the tray menu has Show and Quit. A second launch brings the window back to the foreground instead of opening a duplicate.
 
 ## What it does
 
 - Hosts `proxy_strata.py` on port 47832 inside the app, without a command window.
 - Shows proxy state, loaded model and loadable models.
-- Start, stop and configure Studio from the GUI, with a progress spinner while operations run.
-- Restores the original Studio settings when the proxy stops.
-- Minimizes to the tray; a second launch brings the window to the foreground.
-- Keeps one backup of `studio.db`.
-- English and Italian interface, selected from the system locale (override with `STRATAPROXY_LANG`).
+- Start and Stop proxy buttons; Configure Unsloth updates Studio (in a thread, with a progress spinner); Restore Unsloth restores the original Studio settings from the snapshot.
+- Configure shows "Unsloth configured" when Studio is already configured.
+- X and minimize hide the window in the tray; tray menu Show and Quit.
+- Second launch brings the window to the foreground instead of opening a duplicate.
+- Keeps one backup of `studio.db` (`studio.db.bak.sqlite`).
+- English and Italian interface, selected from the system locale (override with `STRATAPROXY_LANG` or `--lang`).
 
 ## Highlights
 
 - **No command window** — the proxy runs in a thread inside the app.
-- **Safe stop** — stopping restores the original Studio settings.
+- **Safe restore** — Restore Unsloth brings back the original Studio settings from the snapshot.
 - **Single backup** — only the last `studio.db.bak.sqlite` is kept.
-- **Tray and single instance** — minimize to tray, second launch brings the window forward.
+- **Tray and single instance** — X and minimize hide in the tray, second launch brings the window forward.
 - **Bilingual** — English and Italian.
 - **Downloadable EXE** — `StrataProxy.exe` in the release, source in the repository.
 
@@ -53,6 +54,10 @@ StrataProxy hosts the proxy inside the app itself, in a thread, with no command 
 
 <p align="center">
   <img src="screen_en2.png" alt="StrataProxy English - proxy active" width="400" />
+</p>
+
+<p align="center">
+  <img src="screen_en3.png" alt="StrataProxy English - restore" width="400" />
 </p>
 
 ## Install
